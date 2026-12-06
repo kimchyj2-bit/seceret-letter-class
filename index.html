@@ -32,7 +32,15 @@ button{background:#8b6a4d;color:white;border:0;font-weight:bold}
 </section>
 <section class="card hide" id="login">
 <h3>내 자리 입장</h3>
-<div class="row"><input id="seat" type="number" placeholder="번호 1~29 (27 제외)" min="1" max="29"><input id="pin" type="password" placeholder="비밀번호 4자 이상"></div>
+
+<div class="row">
+  <input id="seat" type="number" placeholder="번호 1~29 (27 제외)" min="1" max="29">
+  <input id="pin" type="password" placeholder="비밀번호 4자 이상">
+</div>
+<div class="row">
+  <input id="studentName" type="text" placeholder="이름 (처음 입장할 때 입력)">
+</div>
+
 <button id="enter">입장하기</button><p id="loginMsg" class="note"></p>
 <p class="note">처음 등록한 비밀번호가 해당 자리의 비밀번호가 됩니다. 친구에게 본인 번호를 먼저 등록하라고 알려주세요.</p>
 </section>
