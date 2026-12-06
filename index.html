@@ -70,7 +70,6 @@ button{background:#8b6a4d;color:white;border:0;font-weight:bold}
 const el=id=>document.getElementById(id);let base="",key="",seatNo=0,pin="",to=0;
 function show(id,yes=true){el(id).classList.toggle("hide",!yes)}
 function rpc(name,data){return fetch(base+"/rest/v1/rpc/"+name,{method:"POST",headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},body:JSON.stringify(data)}).then(async r=>{const t=await r.text();if(!r.ok)throw Error(t);return t?JSON.parse(t):null})}
-el("saveConfig").onclick=()=>{
   const u=el("projectUrl").value.trim().replace(/\/$/,"");
   const k=el("publicKey").value.trim();
 
