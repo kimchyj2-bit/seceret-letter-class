@@ -69,10 +69,12 @@ button{background:#8b6a4d;color:white;border:0;font-weight:bold}
 el("saveConfig").onclick=()=>{
   const u=el("projectUrl").value.trim().replace(/\/$/,"");
   const k=el("publicKey").value.trim();
+
   if(!u.startsWith("https://")||!k){
     el("configMsg").textContent="URL과 Publishable key를 확인해 주세요.";
     return;
   }
+
   try{
     localStorage.setItem("class_project_url",u);
     localStorage.setItem("class_public_key",k);
@@ -84,29 +86,6 @@ el("saveConfig").onclick=()=>{
   }catch(e){
     el("configMsg").textContent="저장 오류: "+e.message;
   }
-};
-  }
-};
-  }
-};
-  show("config",false);
-  show("login",true);
-};
-  const u=el("projectUrl").value.trim().replace(/\/$/,"");
-  const k=el("publicKey").value.trim();
-
-  if(!u.startsWith("https://")||!k){
-    el("configMsg").textContent="URL과 Publishable key를 확인해 주세요.";
-    return;
-  }
-
-  localStorage.setItem("class_project_url",u);
-  localStorage.setItem("class_public_key",k);
-  base=u;
-  key=k;
-  el("configMsg").textContent="저장했어요.";
-  show("config",false);
-  show("login",true);
 };
 
 el("enter").onclick=async()=>{
