@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -6,66 +7,132 @@
 <title>2학년 5반 비밀 편지 교실</title>
 <style>
 body{margin:0;background:#f5eddf;color:#493d32;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif}
-header{text-align:center;padding:24px 12px}h1{font-size:25px;margin:0 0 8px}
-main{max-width:850px;margin:auto;padding:12px}.card{background:#fffaf2;border:1px solid #d9c8ae;border-radius:16px;padding:16px;margin-bottom:14px}
+header{text-align:center;padding:24px 12px}
+h1{font-size:25px;margin:0 0 8px}
+main{max-width:850px;margin:auto;padding:12px}
+.card{background:#fffaf2;border:1px solid #d9c8ae;border-radius:16px;padding:16px;margin-bottom:14px}
 input,textarea,button{width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #cbb99e;font:inherit}
 button{background:#8b6a4d;color:white;border:0;font-weight:bold}
 .secondary{background:#e9dece;color:#493d32}
-.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
 #desks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .desk{background:#e8cda5;color:#513c28;border:1px solid #b78d5c;min-height:65px}
-.teacher{grid-column:1/-1;text-align:center;background:#d5e1d4;padding:14px;border-radius:10px;font-weight:bold}
-.note{font-size:13px;color:#786b5e;line-height:1.5}.hide{display:none}
+.teacher{grid-column:1/-1;background:#d5e1d4;color:#493d32}
+.note{font-size:13px;color:#786b5e;line-height:1.5}
+.hide{display:none}
 @media(min-width:650px){#desks{grid-template-columns:repeat(7,1fr)}}
 </style>
 </head>
 <body>
-<header><h1>💌 2학년 5반 비밀 편지 교실</h1><div>12월 17일 편지 공개</div></header>
+
+<header>
+<h1>💌 2학년 5반 비밀 편지 교실</h1>
+<div>12월 17일 편지 공개</div>
+</header>
+
 <main>
+
 <section class="card" id="config">
 <h3>사이트 연결</h3>
-<p class="note">Supabase Project URL과 Publishable key를 입력해 주세요. secret 또는 service_role 키는 사용하지 마세요.</p>
-<input id="projectUrl" placeholder="Project URL (https://....supabase.co)">
-<input id="publicKey" placeholder="Publishable key (sb_publishable_...)">
+<p class="note">Supabase Project URL과 Publishable key를 입력해 주세요.</p>
+<input id="projectUrl" placeholder="Project URL">
+<input id="publicKey" placeholder="Publishable key">
 <button id="saveConfig">연결 정보 저장</button>
 <p id="configMsg" class="note"></p>
 </section>
+
 <section class="card hide" id="login">
 <h3>내 자리 입장</h3>
-
 <div class="row">
-  <input id="seat" type="number" placeholder="번호 1~29 (27 제외)" min="1" max="29">
-  <input id="pin" type="password" placeholder="비밀번호 4자 이상">
+<input id="seat" type="number" placeholder="번호 1~29 (27 제외)">
+<input id="pin" type="password" placeholder="비밀번호 4자 이상">
 </div>
-<div class="row">
-  <input id="studentName" type="text" placeholder="이름 (처음 입장할 때 입력)">
-</div>
-
-<button id="enter">입장하기</button><p id="loginMsg" class="note"></p>
-<p class="note">처음 등록한 비밀번호가 해당 자리의 비밀번호가 됩니다. 친구에게 본인 번호를 먼저 등록하라고 알려주세요.</p>
+<input id="studentName" placeholder="이름 (처음 입장할 때 입력)">
+<button id="enter">입장하기</button>
+<p id="loginMsg" class="note"></p>
+<hr>
+<h3>김혜경 선생님 입장</h3>
+<input id="teacherPin" type="password" placeholder="선생님 비밀번호">
+<button id="teacherEnter">선생님 입장하기</button>
 </section>
+
 <section class="card hide" id="room">
-<div class="row"><div><b id="who"></b><p class="note">친구 책상을 눌러 편지를 보내세요. 내 책상은 편지함입니다.</p></div><button class="secondary" id="exit">나가기</button></div>
-<div id="desks">
-  <div class="teacher" onclick="document.getElementById('teacherLogin').style.display='block'">
-  교탁 · 김혜경 선생님
+<div class="row">
+<div>
+<b id="who"></b>
+<p class="note">친구 책상을 눌러 편지를 보내세요. 내 책상은 편지함입니다.</p>
 </div>
-    교탁 · 김혜경 선생님
-  </div>
+<button class="secondary" id="exit">나가기</button>
 </div>
+<div id="desks"></div>
+</section>
 
-<div id="teacherLogin" style="display:none">
-  <h3>김혜경 선생님 입장</h3>
-  <input id="teacherPin" type="password" placeholder="선생님 비밀번호">
-  <button onclick="document.getElementById('seat').value=30;document.getElementById('pin').value=document.getElementById('teacherPin').value;document.getElementById('enter').click()">입장하기</button>
-</div>
-</section>
 <section class="card hide" id="write">
-<h3 id="toTitle">편지 쓰기</h3><textarea id="letterText" rows="5" maxlength="2000" placeholder="편지를 적어 주세요."></textarea>
-<button id="send">익명으로 보내기</button><button class="secondary" id="cancel">취소</button><p id="sendMsg" class="note"></p>
+<h3 id="toTitle">편지 쓰기</h3>
+<textarea id="letterText" rows="5" maxlength="2000" placeholder="편지를 적어 주세요."></textarea>
+<button id="send">익명으로 보내기</button>
+<button class="secondary" id="cancel">취소</button>
+<p id="sendMsg" class="note"></p>
 </section>
-<section class="card hide" id="inbox"><h3>📬 내 편지함</h3><div id="letters" class="note"></div><button class="secondary" id="closeInbox">닫기</button></section>
+
+<section class="card hide" id="inbox">
+<h3>📬 내 편지함</h3>
+<div id="letters" class="note"></div>
+<button class="secondary" id="closeInbox">닫기</button>
+</section>
+
 </main>
+
+<script>
+const el=id=>document.getElementById(id);
+
+let base="";
+let key="";
+let seatNo=0;
+let pin="";
+let to=0;
+
+function show(id,visible=true){
+  const section=el(id);
+  if(section) section.classList.toggle("hide",!visible);
+}
+
+async function rpc(name,data){
+  const response=await fetch(base+"/rest/v1/rpc/"+name,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":key,
+      "Authorization":"Bearer "+key
+    },
+    body:JSON.stringify(data)
+  });
+
+  const raw=await response.text();
+  let result;
+  try{result=raw?JSON.parse(raw):null;}
+  catch(e){result=raw;}
+
+  if(!response.ok){
+    throw new Error(result?.message||String(result));
+  }
+  return result;
+}
+
+function setUp(){
+  base=(localStorage.getItem("class_project_url")||"").replace(/\/$/,"");
+  key=localStorage.getItem("class_public_key")||"";
+
+  if(base&&key){
+    show("config",false);
+    show("login",true);
+  }else{
+    show("config",true);
+    show("login",false);
+  }
+}
+
 el("saveConfig").onclick=()=>{
   const u=el("projectUrl").value.trim().replace(/\/$/,"");
   const k=el("publicKey").value.trim();
@@ -81,17 +148,18 @@ el("saveConfig").onclick=()=>{
     base=u;
     key=k;
     el("configMsg").textContent="저장했어요.";
-    show("config",false);
-    show("login",true);
+    setUp();
   }catch(e){
     el("configMsg").textContent="저장 오류: "+e.message;
   }
 };
+
+el("enter").onclick=async()=>{
   seatNo=Number(el("seat").value);
   pin=el("pin").value;
   const name=seatNo===30?"김혜경 선생님":el("studentName").value.trim();
 
-if(!Number.isInteger(seatNo)||seatNo<1||seatNo>30||seatNo===27||pin.length<4){
+  if(!Number.isInteger(seatNo)||seatNo<1||seatNo>30||seatNo===27||pin.length<4){
     el("loginMsg").textContent="번호와 비밀번호를 확인해 주세요.";
     return;
   }
@@ -117,25 +185,80 @@ if(!Number.isInteger(seatNo)||seatNo<1||seatNo>30||seatNo===27||pin.length<4){
   }
 };
 
-function makeDesks(){const d=el("desks");d.innerHTML='<div class="teacher">교탁 · 김혜경 선생님</div>';for(let n=1;n<=29;n++){if(n===27)continue;const b=document.createElement("button");b.className="desk";b.textContent=n+"번";b.onclick=()=>n===seatNo?openInbox():openWrite(n);d.appendChild(b)}}
-function openWrite(n){to=n;el("toTitle").textContent=n+"번 친구에게 편지 쓰기";el("letterText").value="";el("sendMsg").textContent="";show("write");show("inbox",false)}
-el("send").onclick=async()=>{try{await rpc("send_class_letter",{p_sender:seatNo,p_pin:pin,p_recipient:to,p_body:el("letterText").value});el("sendMsg").textContent="편지를 보냈어요!";el("letterText").value=""}catch(e){el("sendMsg").textContent="전송 오류: "+e.message}};
+el("teacherEnter").onclick=()=>{
+  el("seat").value=30;
+  el("pin").value=el("teacherPin").value;
+  el("studentName").value="김혜경 선생님";
+  el("enter").click();
+};
+
+function makeDesks(){
+  const d=el("desks");
+  d.innerHTML="";
+
+  const teacher=document.createElement("button");
+  teacher.className="teacher";
+  teacher.textContent="교탁 · 김혜경 선생님";
+  teacher.onclick=()=>seatNo===30?openInbox():openWrite(30);
+  d.appendChild(teacher);
+
+  for(let n=1;n<=29;n++){
+    if(n===27)continue;
+
+    const b=document.createElement("button");
+    b.className="desk";
+    b.textContent=n+"번";
+    b.onclick=()=>n===seatNo?openInbox():openWrite(n);
+    d.appendChild(b);
+  }
+}
+
+function openWrite(n){
+  to=n;
+  el("toTitle").textContent=n===30?"김혜경 선생님께 편지 쓰기":n+"번 친구에게 편지 쓰기";
+  el("letterText").value="";
+  el("sendMsg").textContent="";
+  show("inbox",false);
+  show("write",true);
+}
+
+el("send").onclick=async()=>{
+  try{
+    await rpc("send_class_letter",{
+      p_sender:seatNo,
+      p_pin:pin,
+      p_recipient:to,
+      p_body:el("letterText").value
+    });
+    el("sendMsg").textContent="편지를 보냈어요!";
+    el("letterText").value="";
+  }catch(e){
+    el("sendMsg").textContent="전송 오류: "+e.message;
+  }
+};
+
 el("cancel").onclick=()=>show("write",false);
+
 async function openInbox(){
   show("write",false);
-  show("inbox");
+  show("inbox",true);
   el("letters").textContent="불러오는 중...";
+
   try{
     const rows=await rpc("read_class_inbox",{
       p_seat:seatNo,
       p_pin:pin
     });
+
     el("letters").innerHTML="";
+
     if(!rows.length){
       el("letters").textContent="아직 받은 편지가 없어요.";
       return;
     }
+
     const unlocked=new Date()>=new Date("2026-12-17T00:00:00+09:00");
+
     rows.forEach(x=>{
       const p=document.createElement("p");
       p.style.whiteSpace="pre-wrap";
@@ -143,20 +266,24 @@ async function openInbox(){
         (unlocked?x.body:"🔒 편지 내용은 12월 17일에 공개돼요.");
       el("letters").appendChild(p);
     });
+
   }catch(e){
     el("letters").textContent="편지함 오류: "+e.message;
   }
 }
+
 el("closeInbox").onclick=()=>show("inbox",false);
-el("exit").onclick=()=>{seatNo=0;pin="";show("room",false);show("login",true);el("pin").value=""};
-function setUp(){
-  base=(localStorage.getItem("class_project_url")||"").replace(/\/$/,"");
-  key=localStorage.getItem("class_public_key")||"";
-  if(base&&key){
-    show("config",false);
-    show("login",true);
-  }
-}setUp();
+
+el("exit").onclick=()=>{
+  seatNo=0;
+  pin="";
+  show("room",false);
+  show("login",true);
+  el("pin").value="";
+  el("teacherPin").value="";
+};
+
+setUp();
 </script>
 </body>
 </html>
