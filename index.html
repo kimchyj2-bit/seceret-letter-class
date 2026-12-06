@@ -46,7 +46,17 @@ button{background:#8b6a4d;color:white;border:0;font-weight:bold}
 </section>
 <section class="card hide" id="room">
 <div class="row"><div><b id="who"></b><p class="note">친구 책상을 눌러 편지를 보내세요. 내 책상은 편지함입니다.</p></div><button class="secondary" id="exit">나가기</button></div>
-<div id="desks"><div class="teacher">교탁 · 김혜경 선생님</div></div>
+<div id="desks">
+  <div class="teacher" onclick="document.getElementById('teacherLogin').style.display='block'">
+    교탁 · 김혜경 선생님
+  </div>
+</div>
+
+<div id="teacherLogin" style="display:none">
+  <h3>김혜경 선생님 입장</h3>
+  <input id="teacherPin" type="password" placeholder="선생님 비밀번호">
+  <button onclick="document.getElementById('seat').value=30;document.getElementById('pin').value=document.getElementById('teacherPin').value;document.getElementById('enter').click()">입장하기</button>
+</div>
 </section>
 <section class="card hide" id="write">
 <h3 id="toTitle">편지 쓰기</h3><textarea id="letterText" rows="5" maxlength="2000" placeholder="편지를 적어 주세요."></textarea>
@@ -66,7 +76,7 @@ el("enter").onclick=async()=>{
   pin=el("pin").value;
   const name=el("studentName").value.trim();
 
-  if(!Number.isInteger(seatNo)||seatNo<1||seatNo>29||seatNo===27||pin.length<4){
+if(!Number.isInteger(seatNo)||seatNo<1||seatNo>30||seatNo===27||pin.length<4){
     el("loginMsg").textContent="번호와 비밀번호를 확인해 주세요.";
     return;
   }
