@@ -155,7 +155,14 @@ async function openInbox(){
 }
 el("closeInbox").onclick=()=>show("inbox",false);
 el("exit").onclick=()=>{seatNo=0;pin="";show("room",false);show("login",true);el("pin").value=""};
-setUp();
+function setUp(){
+  base=(localStorage.getItem("class_project_url")||"").replace(/\/$/,"");
+  key=localStorage.getItem("class_public_key")||"";
+  if(base&&key){
+    show("config",false);
+    show("login",true);
+  }
+}setUp();
 </script>
 </body>
 </html>
