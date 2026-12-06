@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2학년 5반 비밀 편지 교실</title>
+<style>
+body{margin:0;background:#f5eddf;color:#493d32;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif}
+header{text-align:center;padding:24px 12px}h1{font-size:25px;margin:0 0 8px}
+main{max-width:850px;margin:auto;padding:12px}.card{background:#fffaf2;border:1px solid #d9c8ae;border-radius:16px;padding:16px;margin-bottom:14px}
+input,textarea,button{width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #cbb99e;font:inherit}
+button{background:#8b6a4d;color:white;border:0;font-weight:bold}
+.secondary{background:#e9dece;color:#493d32}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+#desks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.desk{background:#e8cda5;color:#513c28;border:1px solid #b78d5c;min-height:65px}
+.teacher{grid-column:1/-1;text-align:center;background:#d5e1d4;padding:14px;border-radius:10px;font-weight:bold}
+.note{font-size:13px;color:#786b5e;line-height:1.5}.hide{display:none}
+@media(min-width:650px){#desks{grid-template-columns:repeat(7,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>💌 2학년 5반 비밀 편지 교실</h1><div>12월 17일 편지 공개</div></header>
+<main>
+<section class="card" id="config">
+<h3>사이트 연결</h3>
+<p class="note">Supabase Project URL과 Publishable key를 입력해 주세요. secret 또는 service_role 키는 사용하지 마세요.</p>
+<input id="projectUrl" placeholder="Project URL (https://....supabase.co)">
+<input id="publicKey" placeholder="Publishable key (sb_publishable_...)">
+<button id="saveConfig">연결 정보 저장</button>
+<p id="configMsg" class="note"></p>
+</section>
+<section class="card hide" id="login">
+<h3>내 자리 입장</h3>
+<div class="row"><input id="seat" type="number" placeholder="번호 1~29 (27 제외)" min="1" max="29"><input id="pin" type="password" placeholder="비밀번호 4자 이상"></div>
+<button id="enter">입장하기</button><p id="loginMsg" class="note"></p>
+<p class="note">처음 등록한 비밀번호가 해당 자리의 비밀번호가 됩니다. 친구에게 본인 번호를 먼저 등록하라고 알려주세요.</p>
+</section>
+<section class="card hide" id="room">
+<div class="row"><div><b id="who"></b><p class="note">친구 책상을 눌러 편지를 보내세요. 내 책상은 편지함입니다.</p></div><button class="secondary" id="exit">나가기</button></div>
+<div id="desks"><div class="teacher">교탁 · 김혜경 선생님</div></div>
+</section>
+<section class="card hide" id="write">
+<h3 id="toTitle">편지 쓰기</h3><textarea id="letterText" rows="5" maxlength="2000" placeholder="편지를 적어 주세요."></textarea>
+<button id="send">익명으로 보내기</button><button class="secondary" id="cancel">취소</button><p id="sendMsg" class="note"></p>
+</section>
+<section class="card hide" id="inbox"><h3>📬 내 편지함</h3><div id="letters" class="note"></div><button class="secondary" id="closeInbox">닫기</button></section>
+</main>
+<script>
+const el=id=>document.getElementById(id);let base="",key="",seatNo=0,pin="",to=0;
+function show(id,yes=true){el(id).classList.toggle("hide",!yes)}
+function rpc(name,data){return fetch(base+"/rest/v1/rpc/"+name,{method:"POST",headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},body:JSON.stringify(data)}).then(async r=>{const t=await r.text();if(!r.ok)throw Error(t);return t?JSON.parse(t):null})}
+function setUp(){base=(localStorage.getItem("class_project_url")||"").replace(/\/$/,"");key=localStorage.getItem("class_public_key")||"";if(base&&key){show("config",false);show("login",true)}}
+el("saveConfig").onclick=()=>{const u=el("projectUrl").value.trim().replace(/\/$/,""),k=el("publicKey").value.trim();if(!u.startsWith("https://")||!k){el("configMsg").textContent="URL과 Publishable key를 확인해 주세요.";return}localStorage.setItem("class_project_url",u);localStorage.setItem("class_public_key",k);base=u;key=k;el("configMsg").textContent="저장했어요.";setUp()};
+el("enter").onclick=async()=>{seatNo=Number(el("seat").value);pin=el("pin").value;if(!Number.isInteger(seatNo)||seatNo<1||seatNo>29||seatNo===27||pin.length<4){el("loginMsg").textContent="번호와 비밀번호를 확인해 주세요.";return}try{await rpc("enter_class_seat",{p_seat:seatNo,p_pin:pin});el("who").textContent=seatNo+"번 자리";makeDesks();show("login",false);show("room",true);el("loginMsg").textContent=""}catch(e){el("loginMsg").textContent="입장 오류: "+e.message}};
+function makeDesks(){const d=el("desks");d.innerHTML='<div class="teacher">교탁 · 김혜경 선생님</div>';for(let n=1;n<=29;n++){if(n===27)continue;const b=document.createElement("button");b.className="desk";b.textContent=n+"번";b.onclick=()=>n===seatNo?openInbox():openWrite(n);d.appendChild(b)}}
+function openWrite(n){to=n;el("toTitle").textContent=n+"번 친구에게 편지 쓰기";el("letterText").value="";el("sendMsg").textContent="";show("write");show("inbox",false)}
+el("send").onclick=async()=>{try{await rpc("send_class_letter",{p_sender:seatNo,p_pin:pin,p_recipient:to,p_body:el("letterText").value});el("sendMsg").textContent="편지를 보냈어요!";el("letterText").value=""}catch(e){el("sendMsg").textContent="전송 오류: "+e.message}};
+el("cancel").onclick=()=>show("write",false);
+async function openInbox(){show("write",false);show("inbox");el("letters").textContent="불러오는 중...";try{const rows=await rpc("read_class_inbox",{p_seat:seatNo,p_pin:pin});el("letters").innerHTML="";if(!rows.length){el("letters").textContent="아직 받은 편지가 없어요.";return}const unlocked=new Date()>=new Date("2026-12-17T00:00:00+09:00");rows.forEach(x=>{const p=document.createElement("p");p.textContent=unlocked?("보낸 사람: "+(x.sender??"익명")+"\n"+(x.body??"")):"🔒 편지는 12월 17일에 공개돼요.";el("letters").appendChild(p)})}catch(e){el("letters").textContent="편지함 오류: "+e.message}}
+el("closeInbox").onclick=()=>show("inbox",false);
+el("exit").onclick=()=>{seatNo=0;pin="";show("room",false);show("login",true);el("pin").value=""};
+setUp();
+</script>
+</body>
+</html>
