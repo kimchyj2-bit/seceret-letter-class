@@ -87,8 +87,6 @@ el("saveConfig").onclick=()=>{
     el("configMsg").textContent="저장 오류: "+e.message;
   }
 };
-
-el("enter").onclick=async()=>{
   seatNo=Number(el("seat").value);
   pin=el("pin").value;
   const name=seatNo===30?"김혜경 선생님":el("studentName").value.trim();
