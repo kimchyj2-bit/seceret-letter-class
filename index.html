@@ -96,7 +96,32 @@ function makeDesks(){const d=el("desks");d.innerHTML='<div class="teacher">교�
 function openWrite(n){to=n;el("toTitle").textContent=n+"번 친구에게 편지 쓰기";el("letterText").value="";el("sendMsg").textContent="";show("write");show("inbox",false)}
 el("send").onclick=async()=>{try{await rpc("send_class_letter",{p_sender:seatNo,p_pin:pin,p_recipient:to,p_body:el("letterText").value});el("sendMsg").textContent="편지를 보냈어요!";el("letterText").value=""}catch(e){el("sendMsg").textContent="전송 오류: "+e.message}};
 el("cancel").onclick=()=>show("write",false);
-async function openInbox(){show("write",false);show("inbox");el("letters").textContent="불러오는 중...";try{const rows=await rpc("read_class_inbox",{p_seat:seatNo,p_pin:pin});el("letters").innerHTML="";if(!rows.length){el("letters").textContent="아직 받은 편지가 없어요.";return}const unlocked=new Date()>=new Date("2026-12-17T00:00:00+09:00");rows.forEach(x=>{const p=document.createElement("p");p.textContent=unlocked?("보낸 사람: "+(x.sender??"익명")+"\n"+(x.body??"")):"🔒 편지는 12월 17일에 공개돼요.";el("letters").appendChild(p)})}catch(e){el("letters").textContent="편지함 오류: "+e.message}}
+async function openInbox(){
+  show("write",false);
+  show("inbox");
+  el("letters").textContent="불러오는 중...";
+  try{
+    const rows=await rpc("read_class_inbox",{
+      p_seat:seatNo,
+      p_pin:pin
+    });
+    el("letters").innerHTML="";
+    if(!rows.length){
+      el("letters").textContent="아직 받은 편지가 없어요.";
+      return;
+    }
+    const unlocked=new Date()>=new Date("2026-12-17T00:00:00+09:00");
+    rows.forEach(x=>{
+      const p=document.createElement("p");
+      p.style.whiteSpace="pre-wrap";
+      p.textContent="보낸 사람: "+(x.sender_name||x.sender||"익명")+"\n"+
+        (unlocked?x.body:"🔒 편지 내용은 12월 17일에 공개돼요.");
+      el("letters").appendChild(p);
+    });
+  }catch(e){
+    el("letters").textContent="편지함 오류: "+e.message;
+  }
+}
 el("closeInbox").onclick=()=>show("inbox",false);
 el("exit").onclick=()=>{seatNo=0;pin="";show("room",false);show("login",true);el("pin").value=""};
 setUp();
