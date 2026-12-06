@@ -74,7 +74,7 @@ el("saveConfig").onclick=()=>{const u=el("projectUrl").value.trim().replace(/\/$
 el("enter").onclick=async()=>{
   seatNo=Number(el("seat").value);
   pin=el("pin").value;
-  const name=el("studentName").value.trim();
+  const const name=seatNo===30?"김혜경 선생님":el("studentName").value.trim();
 
 if(!Number.isInteger(seatNo)||seatNo<1||seatNo>30||seatNo===27||pin.length<4){
     el("loginMsg").textContent="번호와 비밀번호를 확인해 주세요.";
